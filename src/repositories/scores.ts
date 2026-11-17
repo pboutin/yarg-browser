@@ -284,3 +284,25 @@ export const fixInvalidGoldStars = async (
     },
   });
 };
+
+/**
+ * Updates the song checksum for all game records matching the old checksum.
+ * @param oldChecksum
+ * @param newChecksum
+ * @returns Affected rows count
+ */
+export const updateSongChecksum = async (
+  oldChecksum: string,
+  newChecksum: string,
+): Promise<number> => {
+  const result = await prismaScoresClient.gameRecord.updateMany({
+    where: {
+      songChecksum: Buffer.from(oldChecksum, "hex"),
+    },
+    data: {
+      songChecksum: Buffer.from(newChecksum, "hex"),
+    },
+  });
+
+  return result.count;
+};

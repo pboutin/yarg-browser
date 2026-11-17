@@ -42,6 +42,16 @@ export const getByChecksum = async (checksum: string): Promise<Song | null> => {
   return song ? parseSong(song) : null;
 };
 
+export const getByDirectory = async (
+  directory: string,
+): Promise<Song | null> => {
+  const song = await prismaClient.song.findUnique({
+    where: { directory },
+  });
+
+  return song ? parseSong(song) : null;
+};
+
 export const countAll = async () => {
   return await prismaClient.song.count();
 };
@@ -82,18 +92,23 @@ export const countForArtist = async (
   return count;
 };
 
-export const upsert = async (song: Omit<Song, "id">) => {
+export const upsert = async (song: Omit<Song, "id"> & { id?: string }) => {
   const { instruments, ...rest } = song;
   const data = {
     ...rest,
     instrumentsJson: JSON.stringify(instruments),
   };
 
-  await prismaClient.song.upsert({
-    where: { checksum: song.checksum },
-    update: data,
-    create: data,
-  });
+  if (song.id) {
+    return await prismaClient.song.update({
+      where: { id: song.id },
+      data,
+    });
+  } else {
+    return await prismaClient.song.create({
+      data,
+    });
+  }
 };
 
 export const destroy = async (songId: string) => {

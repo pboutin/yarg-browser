@@ -12,7 +12,7 @@ datasource db {
 
 model Song {
   id      String   @id @default(uuid())
-  directory String
+  directory String @unique
   name    String
   artist  String
   album   String?

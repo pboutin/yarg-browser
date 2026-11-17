@@ -3,6 +3,7 @@
 import fs from "fs";
 import { Song } from "@/types";
 import * as SongsRepository from "@/repositories/songs";
+import * as ScoresRepository from "@/repositories/scores";
 import { readIniFile, writeIniFile } from "@/lib/songs-scan/ini-file";
 import { computeSongChecksum } from "@/lib/songs-scan/checksum";
 import { listChartedInstruments } from "@/lib/songs-scan/instruments";
@@ -41,10 +42,27 @@ export default async function scanAllSongs() {
       });
     }
 
-    const checksum = computeSongChecksum(currentSongDirectory);
+    const activeChecksum = computeSongChecksum(currentSongDirectory);
     const instruments = listChartedInstruments(currentSongDirectory);
 
-    const existingSong = await SongsRepository.getByChecksum(checksum);
+    let existingSong: Song | null =
+      await SongsRepository.getByChecksum(activeChecksum);
+
+    if (!existingSong) {
+      existingSong = await SongsRepository.getByDirectory(songDirectory);
+
+      if (existingSong && existingSong.checksum !== activeChecksum) {
+        const updatedRuns = await ScoresRepository.updateSongChecksum(
+          existingSong.checksum,
+          activeChecksum,
+        );
+
+        console.warn(
+          `    Updated ${updatedRuns} runs for song ${songDirectory} due to checksum change.`,
+        );
+      }
+    }
+
     let albumImageOptimized = existingSong?.albumImageOptimized ?? null;
 
     const shouldReprocessAlbumImage =
@@ -63,7 +81,8 @@ export default async function scanAllSongs() {
       );
     }
 
-    const song: Omit<Song, "id"> = {
+    const song: Omit<Song, "id"> & { id?: string } = {
+      id: existingSong?.id,
       name: songIniContent.name,
       directory: songDirectory,
       artist: songIniContent.artist,
@@ -73,7 +92,7 @@ export default async function scanAllSongs() {
       charter: songIniContent.charter,
       charterId: songIniContent.icon,
       length: parseInt(songIniContent.song_length, 10),
-      checksum,
+      checksum: activeChecksum,
       instruments,
       albumImageOptimized,
     };
