@@ -200,20 +200,21 @@ const SongsScreen = () => {
                         ) : null}
                       </div>
 
-                      <div
-                        className={classNames(
-                          "text-sm italic flex-1 min-w-0 truncate font-semibold hidden xl:block",
-                          song.id === selectedSong?.id
-                            ? "text-white font-bold"
-                            : "text-secondary",
-                        )}
-                      >
-                        {song.latestPlayedAt
-                          ? formatDistanceToNow(song.latestPlayedAt, {
-                              addSuffix: true,
-                            })
-                          : null}
-                      </div>
+                      {song.latestPlayedAt ? (
+                        <div
+                          className={classNames(
+                            "ml-auto shrink-0 whitespace-nowrap text-sm italic font-semibold hidden xl:block",
+                            song.id === selectedSong?.id
+                              ? "text-white font-bold"
+                              : "text-secondary",
+                          )}
+                        >
+                          Last played{" "}
+                          {formatDistanceToNow(song.latestPlayedAt, {
+                            addSuffix: true,
+                          })}
+                        </div>
+                      ) : null}
 
                       <div className="max-w-2/5 min-w-0 overflow-x-auto">
                         <Instruments
