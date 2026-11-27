@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import * as PlayersRepository from "@/repositories/players";
 import MainNav from "@/components/main-nav";
+import { getNetworkOrigin } from "@/utilities/get-network-origin";
+import { headers } from "next/headers";
 
 const barlowFont = localFont({
   variable: "--font-barlow",
@@ -116,13 +118,18 @@ export default async function RootLayout({
   const players = await PlayersRepository.getAll();
   const cookieStore = await cookies();
   const activePlayerId = cookieStore.get("active-player")?.value;
+  const networkOrigin = getNetworkOrigin((await headers()).get("host"));
 
   return (
     <html lang="en">
       <body
         className={`${barlowFont.variable} font-sans antialiased flex flex-col h-screen overflow-hidden`}
       >
-        <MainNav players={players} activePlayerId={activePlayerId} />
+        <MainNav
+          players={players}
+          activePlayerId={activePlayerId}
+          networkOrigin={networkOrigin}
+        />
 
         <main className="bg-background flex-1 min-h-0 overflow-hidden">
           {children}

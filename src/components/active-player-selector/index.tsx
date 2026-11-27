@@ -8,9 +8,10 @@ import PlayerDropdown from "@/components/player-dropdown";
 interface Props {
   players: Player[];
   activePlayerId?: string;
+  openUp?: boolean;
 }
 
-const ActivePlayerSelector = ({ players, activePlayerId }: Props) => {
+const ActivePlayerSelector = ({ players, activePlayerId, openUp }: Props) => {
   const [, startTransition] = useTransition();
 
   const handleSelect = (playerId: string) => {
@@ -29,6 +30,7 @@ const ActivePlayerSelector = ({ players, activePlayerId }: Props) => {
       players={players}
       selectedPlayerId={activePlayerId}
       onChange={handleSelect}
+      openUp={openUp}
     />
   );
 };

@@ -55,9 +55,10 @@ const LiveScoresToggle = () => {
   }, [enabled, router]);
 
   return (
-    <label className="label cursor-pointer gap-2 fade-in">
+    <label className="label h-10 w-full cursor-pointer justify-between gap-2 px-3 fade-in">
       <span className=" text-gray-400 text-sm font-semibold">Live Scores</span>
       <input
+        data-live-scores /* Used for CSS pulse animation around the fab */
         type="checkbox"
         className="toggle toggle-accent"
         checked={enabled}

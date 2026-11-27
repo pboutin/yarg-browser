@@ -7,7 +7,6 @@ import ArtistHeader from "@/screens/songs/artist-header";
 import SongSidePanel from "@/components/song-side-panel";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import ShareButton from "@/components/share-button";
 import classNames from "classnames";
 import { useRouter } from "next/navigation";
 import { search, SearchResult } from "./actions";
@@ -117,8 +116,6 @@ const SongsScreen = () => {
 
   return (
     <>
-      <ShareButton />
-
       <div className="flex h-full">
         <div className="flex flex-1 flex-col min-h-0 min-w-0">
           <div className="py-4 px-4 w-full gap-6 bg-black border-b-8 border-layout-light items-center">
