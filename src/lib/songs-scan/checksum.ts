@@ -10,7 +10,7 @@ const CHART_FILE_TYPES = [
   "notes.txt",
 ] as const;
 
-function findChartFile(songDir: string): string {
+export function findChartFile(songDir: string): string {
   const hasIni = existsSync(join(songDir, "song.ini"));
   // Without song.ini, YARG only considers UltraStar (notes.txt) — index 3.
   const startIndex = hasIni ? 0 : 3;

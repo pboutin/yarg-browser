@@ -8,6 +8,11 @@ import { readIniFile, writeIniFile } from "@/lib/songs-scan/ini-file";
 import { computeSongChecksum } from "@/lib/songs-scan/checksum";
 import { listChartedInstruments } from "@/lib/songs-scan/instruments";
 import fetchOptimalAlbumImage from "@/lib/songs-scan/fetch-optimal-album-image";
+import { computeSongLastModifiedMs } from "@/lib/songs-scan/song-last-modified";
+import {
+  syncLatestSongsPlaylist,
+  SongRecency,
+} from "@/lib/yarg-playlists/latest-songs";
 import { resolveEnv } from "@/utilities/environment";
 
 export default async function scanAllSongs() {
@@ -17,6 +22,8 @@ export default async function scanAllSongs() {
     console.error("SONGS_PATH env is not set");
     return;
   }
+
+  const songsRecency: SongRecency[] = [];
 
   console.time("Runtime");
   for (const songDirectory of fs.readdirSync(SONGS_DIRECTORY)) {
@@ -44,6 +51,11 @@ export default async function scanAllSongs() {
 
     const activeChecksum = computeSongChecksum(currentSongDirectory);
     const instruments = listChartedInstruments(currentSongDirectory);
+
+    songsRecency.push({
+      checksum: activeChecksum,
+      lastModifiedMs: computeSongLastModifiedMs(currentSongDirectory),
+    });
 
     let existingSong: Song | null =
       await SongsRepository.getByChecksum(activeChecksum);
@@ -98,6 +110,13 @@ export default async function scanAllSongs() {
     };
 
     await SongsRepository.upsert(song);
+  }
+
+  if (process.env.YARG_PLAYLISTS_PATH) {
+    syncLatestSongsPlaylist(songsRecency);
+    console.log("Updated latest songs playlist");
+  } else {
+    console.warn("YARG_PLAYLISTS_PATH env is not set, skipping playlists");
   }
 
   console.timeEnd("Runtime");
