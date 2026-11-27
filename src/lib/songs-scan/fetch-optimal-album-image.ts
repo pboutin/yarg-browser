@@ -108,11 +108,9 @@ export default async function fetchOptimalAlbumImage(
 
   for (const filename of originalCandidates) {
     const originalPath = path.join(songDirectory, filename);
-    const ext = path.extname(filename);
-    const backupPath = path.join(songDirectory, `album-backup${ext}`);
 
     try {
-      await fs.rename(originalPath, backupPath);
+      await fs.rm(originalPath);
       break;
     } catch {
       // Original may not exist under this extension
