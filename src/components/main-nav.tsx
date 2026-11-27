@@ -20,65 +20,75 @@ const MainNav = ({ players, activePlayerId, networkOrigin }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="main-nav fixed bottom-4 right-4 z-100 flex flex-col items-end gap-3">
-      <nav
+    <>
+      <div
+        aria-hidden
+        onClick={() => setIsOpen(false)}
         className={classNames(
-          "flex w-96 origin-bottom-right flex-col gap-4 rounded-box border-4 border-layout-dark bg-background p-5 text-white shadow-xl transition-[opacity,scale,translate,visibility] duration-300 ease-out",
-          isOpen
-            ? "visible scale-100 opacity-100"
-            : "invisible pointer-events-none translate-y-4 scale-95 opacity-0",
+          "fixed inset-0 z-90 bg-black/50 transition-opacity duration-300 ease-out",
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
-      >
-        <div className="text-xl font-extrabold uppercase text-primary">
-          YARG Browser
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <Link
-            href="/"
-            className="card aspect-square items-center justify-center gap-3 bg-base-200 text-lg font-semibold transition-colors hover:bg-base-300"
-            onClick={() => setIsOpen(false)}
-          >
-            <Library className="h-12 w-12 text-primary" />
-            Library
-          </Link>
-          <ShareButton networkOrigin={networkOrigin} />
-        </div>
-
-        <div className="flex items-stretch">
-          <div className="flex-1">
-            <ActivePlayerSelector
-              players={players}
-              activePlayerId={activePlayerId}
-              openUp
-            />
-          </div>
-          <div className="divider divider-horizontal mx-0" />
-          <div className="flex flex-1 items-center">
-            <LiveScoresToggle />
-          </div>
-        </div>
-
-        <ScanSongsButton className="btn btn-primary w-full" />
-      </nav>
-
-      <button
-        type="button"
-        className="btn btn-circle btn-primary btn-lg main-nav-fab shadow-lg"
-        aria-label={isOpen ? "Close menu" : "Open menu"}
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <span
+      />
+      <div className="main-nav fixed bottom-4 right-4 z-100 flex flex-col items-end gap-3">
+        <nav
           className={classNames(
-            "transition-transform duration-300 ease-out",
-            isOpen && "rotate-90",
+            "flex w-96 origin-bottom-right flex-col gap-4 rounded-box border-4 border-layout-dark bg-background p-5 text-white shadow-xl transition-[opacity,scale,translate,visibility] duration-300 ease-out",
+            isOpen
+              ? "visible scale-100 opacity-100"
+              : "invisible pointer-events-none translate-y-4 scale-95 opacity-0",
           )}
         >
-          {isOpen ? <X /> : <Menu />}
-        </span>
-      </button>
-    </div>
+          <div className="text-xl font-extrabold uppercase text-primary">
+            YARG Browser
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <Link
+              href="/"
+              className="card aspect-square items-center justify-center gap-3 bg-base-200 text-lg font-semibold transition-colors hover:bg-base-300"
+              onClick={() => setIsOpen(false)}
+            >
+              <Library className="h-12 w-12 text-primary" />
+              Library
+            </Link>
+            <ShareButton networkOrigin={networkOrigin} />
+          </div>
+
+          <div className="flex items-stretch">
+            <div className="flex-1">
+              <ActivePlayerSelector
+                players={players}
+                activePlayerId={activePlayerId}
+                openUp
+              />
+            </div>
+            <div className="divider divider-horizontal mx-0" />
+            <div className="flex flex-1 items-center">
+              <LiveScoresToggle />
+            </div>
+          </div>
+
+          <ScanSongsButton className="btn btn-primary w-full" />
+        </nav>
+
+        <button
+          type="button"
+          className="btn btn-circle btn-primary btn-lg main-nav-fab shadow-lg"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          <span
+            className={classNames(
+              "transition-transform duration-300 ease-out",
+              isOpen && "rotate-90",
+            )}
+          >
+            {isOpen ? <X /> : <Menu />}
+          </span>
+        </button>
+      </div>
+    </>
   );
 };
 
