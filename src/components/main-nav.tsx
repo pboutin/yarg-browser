@@ -29,13 +29,13 @@ const MainNav = ({ players, activePlayerId, networkOrigin }: Props) => {
           isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
-      <div className="main-nav fixed bottom-4 right-4 z-100 flex flex-col items-end gap-3">
+      <div className="main-nav pointer-events-none fixed bottom-4 right-4 z-100 flex flex-col items-end gap-3">
         <nav
           className={classNames(
             "flex w-96 origin-bottom-right flex-col gap-4 rounded-box border-4 border-layout-dark bg-background p-5 text-white shadow-xl transition-[opacity,scale,translate,visibility] duration-300 ease-out",
             isOpen
-              ? "visible scale-100 opacity-100"
-              : "invisible pointer-events-none translate-y-4 scale-95 opacity-0",
+              ? "pointer-events-auto visible scale-100 opacity-100"
+              : "invisible translate-y-4 scale-95 opacity-0",
           )}
         >
           <div className="text-xl font-extrabold uppercase text-primary">
@@ -73,7 +73,7 @@ const MainNav = ({ players, activePlayerId, networkOrigin }: Props) => {
 
         <button
           type="button"
-          className="btn btn-circle btn-primary btn-lg main-nav-fab shadow-lg"
+          className="btn btn-circle btn-primary btn-lg main-nav-fab pointer-events-auto shadow-lg"
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
           onClick={() => setIsOpen((open) => !open)}
