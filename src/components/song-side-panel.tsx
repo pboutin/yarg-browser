@@ -3,19 +3,19 @@
 import CharterIcon from "@/components/charter-icon";
 import formatDuration from "@/utilities/format-duration";
 import { useState } from "react";
-import { CompleteScore, Song } from "@/types";
+import { Song } from "@/types";
 import Instruments from "@/components/instruments";
 import { getSongAlbumImageUrl } from "@/utilities/songs";
 import DeleteSongButton from "@/components/delete-song-button";
 import { Sparkles } from "lucide-react";
+import SongDirectoryButton from "@/components/song-directory-button";
 
 interface Props {
   song: Song;
-  scores?: CompleteScore[];
   onDeleted?: (song: Song) => void;
 }
 
-const SongSidePanel = ({ song, scores, onDeleted }: Props) => {
+const SongSidePanel = ({ song, onDeleted }: Props) => {
   const [hasImageError, setHasImageError] = useState<boolean>(false);
 
   return (
@@ -80,6 +80,8 @@ const SongSidePanel = ({ song, scores, onDeleted }: Props) => {
             {onDeleted ? (
               <DeleteSongButton song={song} onDeleted={onDeleted} />
             ) : null}
+
+            <SongDirectoryButton song={song} />
           </div>
         </div>
       </div>
