@@ -2,6 +2,7 @@
 
 import CharterIcon from "@/components/charter-icon";
 import SongCount from "@/components/song-count";
+import SearchInput from "@/components/search-input";
 import useDebouncedValue from "@/hooks/use-debounced-value";
 import ArtistHeader from "@/screens/songs/artist-header";
 import SongSidePanel from "@/components/song-side-panel";
@@ -125,10 +126,9 @@ const SongsScreen = () => {
                   library
                 </div>
 
-                <input
-                  type="text"
+                <SearchInput
                   value={query}
-                  className="input input-md w-full min-w-0"
+                  placeholder="Search songs or artists…"
                   onChange={handleSearchChange}
                 />
               </div>
