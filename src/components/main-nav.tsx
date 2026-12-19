@@ -7,7 +7,7 @@ import ScanSongsButton from "@/components/scan-songs-button";
 import ShareButton from "@/components/share-button";
 import { useState } from "react";
 import { Player } from "@/types";
-import { Library, Menu, X } from "lucide-react";
+import { Download, Library, Menu, X } from "lucide-react";
 import classNames from "classnames";
 
 interface Props {
@@ -32,7 +32,7 @@ const MainNav = ({ players, activePlayerId, networkOrigin }: Props) => {
       <div className="main-nav pointer-events-none fixed bottom-4 right-4 z-100 flex flex-col items-end gap-3">
         <nav
           className={classNames(
-            "flex w-96 origin-bottom-right flex-col gap-4 rounded-box border-4 border-layout-dark bg-background p-5 text-white shadow-xl transition-[opacity,scale,translate,visibility] duration-300 ease-out",
+            "flex w-[28rem] origin-bottom-right flex-col gap-4 rounded-box border-4 border-layout-dark bg-background p-5 text-white shadow-xl transition-[opacity,scale,translate,visibility] duration-300 ease-out",
             isOpen
               ? "pointer-events-auto visible scale-100 opacity-100"
               : "invisible translate-y-4 scale-95 opacity-0",
@@ -42,14 +42,22 @@ const MainNav = ({ players, activePlayerId, networkOrigin }: Props) => {
             YARG Browser
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-3">
             <Link
               href="/"
-              className="card aspect-square items-center justify-center gap-3 bg-base-200 text-lg font-semibold transition-colors hover:bg-base-300"
+              className="card aspect-square items-center justify-center gap-2 bg-base-200 text-lg font-semibold transition-colors hover:bg-base-300"
               onClick={() => setIsOpen(false)}
             >
               <Library className="h-12 w-12 text-primary" />
               Library
+            </Link>
+            <Link
+              href="/download"
+              className="card aspect-square items-center justify-center gap-2 bg-base-200 text-lg font-semibold transition-colors hover:bg-base-300"
+              onClick={() => setIsOpen(false)}
+            >
+              <Download className="h-12 w-12 text-primary" />
+              Download
             </Link>
             <ShareButton networkOrigin={networkOrigin} />
           </div>

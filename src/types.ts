@@ -7,6 +7,24 @@ export interface Song extends Omit<PrismaSong, "instrumentsJson"> {
   instruments: Instrument[];
 }
 
+export interface DownloadableSong {
+  id: string;
+  name: string;
+  artist: string;
+  album: string | null;
+  genre: string | null;
+  year: number | null;
+  length: number | null;
+  albumArtUrl: string | null;
+  uploader: string;
+  uploaderAvatarUrl: string | null;
+  uploaderSongCount: number;
+  updatedAt: Date | null;
+  downloadUrl: string;
+  downloadCount: number;
+  instrumentDifficulties: Partial<Record<Instrument, Difficulty[]>>;
+}
+
 export enum Difficulty {
   Beginner = 0,
   Easy = 1,

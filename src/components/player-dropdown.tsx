@@ -32,7 +32,7 @@ const PlayerDropdown = ({
         <div
           tabIndex={0}
           role="button"
-          className="btn btn-ghost gap-2 px-3 -mr-3"
+          className="btn btn-ghost gap-2 px-3 -mr-3 whitespace-nowrap"
         >
           <span className="font-semibold text-primary">
             {selectedPlayer?.name ?? "Select Player"}
