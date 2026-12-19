@@ -2,6 +2,7 @@ import { DownloadableSong, Difficulty } from "@/types";
 import Image from "next/image";
 import { useState } from "react";
 import { CalendarDays, Clock, Download, Music } from "lucide-react";
+import { downloadSong } from "./actions";
 
 const formatLength = (seconds: number) => {
   const minutes = Math.floor(seconds / 60);
@@ -153,15 +154,14 @@ const DownloadSongRow = ({ song }: Props) => {
           {matchBadge.label}
         </span>
         {song.existingMatch < 1 ? (
-          <a
-            href={song.downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => downloadSong(song.downloadUrl)}
             className="btn btn-primary btn-sm"
           >
             <Download className="size-4" aria-hidden />
             Download
-          </a>
+          </button>
         ) : null}
         <div className="flex gap-2">
           <span className="badge gap-1">

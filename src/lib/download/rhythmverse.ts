@@ -23,6 +23,7 @@ interface RawSongFile {
   update_date: string | false | null;
   upload_date: string | false | null;
   download_url: string;
+  download_page_url_full: string;
   downloads: number;
   author: {
     name: string;
@@ -158,7 +159,7 @@ const toDownloadableSong = (
   { data, file }: RawSong,
   existingSongs: Song[],
 ): DownloadableSong => {
-  const downloadableSong = {
+  const downloadableSong: DownloadableSong = {
     id: file.file_id,
     name: file.file_title || data.title || file.file_id,
     artist: file.file_artist || data.artist || "",
@@ -171,7 +172,7 @@ const toDownloadableSong = (
     uploaderAvatarUrl: toAssetUrl(file.author?.avatar_path),
     uploaderSongCount: file.author?.songs ?? 0,
     updatedAt: parseDate(file.update_date) ?? parseDate(file.upload_date),
-    downloadUrl: `${BASE_URL}${file.download_url}`,
+    downloadUrl: file.download_page_url_full,
     downloadCount: file.downloads,
     instrumentDifficulties: toInstrumentDifficulties(file),
     existingMatch: 0,
