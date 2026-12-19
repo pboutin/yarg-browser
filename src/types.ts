@@ -13,7 +13,7 @@ export interface DownloadableSong {
   artist: string;
   album: string | null;
   genre: string | null;
-  year: number | null;
+  year: string | null;
   length: number | null;
   albumArtUrl: string | null;
   uploader: string;
@@ -23,6 +23,7 @@ export interface DownloadableSong {
   downloadUrl: string;
   downloadCount: number;
   instrumentDifficulties: Partial<Record<Instrument, Difficulty[]>>;
+  existingMatch: number;
 }
 
 export enum Difficulty {

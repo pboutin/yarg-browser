@@ -14,6 +14,7 @@ import {
   SongRecency,
 } from "@/lib/yarg-playlists/latest-songs";
 import { resolveEnv } from "@/utilities/environment";
+import { sanitizeString } from "@/utilities/sanitize-string";
 
 export default async function scanAllSongs() {
   const SONGS_DIRECTORY = resolveEnv("SONGS_PATH");
@@ -107,6 +108,7 @@ export default async function scanAllSongs() {
       checksum: activeChecksum,
       instruments,
       albumImageOptimized,
+      sanitizedArtist: sanitizeString(songIniContent.artist),
     };
 
     await SongsRepository.upsert(song);

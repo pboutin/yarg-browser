@@ -12,6 +12,16 @@ const formatLength = (seconds: number) => {
 const formatDate = (date: Date) =>
   date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
 
+const getMatchBadge = (match: number) => {
+  if (match === 1) {
+    return { label: "Already in library", className: "badge-success" };
+  }
+  return {
+    label: `${Math.round(match * 100)}% match`,
+    className: match === 0 ? "badge-error" : "badge-warning",
+  };
+};
+
 interface Props {
   song: DownloadableSong;
 }
@@ -22,6 +32,7 @@ const DownloadSongRow = ({ song }: Props) => {
   );
   const albumArtUrl =
     song.albumArtUrl !== failedAlbumArtUrl ? song.albumArtUrl : null;
+  const matchBadge = getMatchBadge(song.existingMatch);
 
   return (
     <div className="flex flex-col gap-2 px-4 py-4 border-y border-layout-dark hover:bg-layout-dark lg:grid lg:grid-cols-4 lg:items-center">
@@ -138,15 +149,20 @@ const DownloadSongRow = ({ song }: Props) => {
       </div>
 
       <div className="mt-2 flex flex-col items-start gap-2 lg:mt-0 lg:items-end">
-        <a
-          href={song.downloadUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary btn-sm"
-        >
-          <Download className="size-4" aria-hidden />
-          Download
-        </a>
+        <span className={`badge ${matchBadge.className}`}>
+          {matchBadge.label}
+        </span>
+        {song.existingMatch < 1 ? (
+          <a
+            href={song.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-sm"
+          >
+            <Download className="size-4" aria-hidden />
+            Download
+          </a>
+        ) : null}
         <div className="flex gap-2">
           <span className="badge gap-1">
             <Download className="size-3" aria-hidden />

@@ -1,6 +1,9 @@
-import { DownloadableSong, Difficulty, Instrument } from "@/types";
+import { DownloadableSong, Difficulty, Instrument, Song } from "@/types";
 import { isDev } from "@/utilities/is-dev";
+import { sanitizeString } from "@/utilities/sanitize-string";
+import * as SongsRepository from "@/repositories/songs";
 import fs from "node:fs";
+import { calculateMatch } from "@/lib/download/existing-match";
 
 const BASE_URL = "https://rhythmverse.co";
 const SEARCH_URL = `${BASE_URL}/api/all/songfiles/search/live`;
@@ -27,7 +30,10 @@ interface RawSongFile {
     avatar_path?: string | null;
   } | null;
   user: string;
-  difficulties: Record<string, Record<string, number | null | undefined> | unknown[]>;
+  difficulties: Record<
+    string,
+    Record<string, number | null | undefined> | unknown[]
+  >;
   diff_drums?: number | null;
   diff_guitar?: number | null;
   diff_bass?: number | null;
@@ -148,28 +154,46 @@ const toAssetUrl = (path: string | null | undefined) => {
   return /^https?:\/\//.test(path) ? path : `${BASE_URL}${path}`;
 };
 
-const toDownloadableSong = ({ data, file }: RawSong): DownloadableSong => ({
-  id: file.file_id,
-  name: file.file_title || data.title || file.file_id,
-  artist: file.file_artist || data.artist || "",
-  album: file.file_album || null,
-  genre: file.file_genre || data.genre || null,
-  year: file.file_year || null,
-  length: file.file_song_length || data.song_length || null,
-  albumArtUrl: toAssetUrl(data.album_art),
-  uploader: file.author?.name || file.user,
-  uploaderAvatarUrl: toAssetUrl(file.author?.avatar_path),
-  uploaderSongCount: file.author?.songs ?? 0,
-  updatedAt: parseDate(file.update_date) ?? parseDate(file.upload_date),
-  downloadUrl: `${BASE_URL}${file.download_url}`,
-  downloadCount: file.downloads,
-  instrumentDifficulties: toInstrumentDifficulties(file),
-});
+const toDownloadableSong = (
+  { data, file }: RawSong,
+  existingSongs: Song[],
+): DownloadableSong => {
+  const downloadableSong = {
+    id: file.file_id,
+    name: file.file_title || data.title || file.file_id,
+    artist: file.file_artist || data.artist || "",
+    album: file.file_album || null,
+    genre: file.file_genre || data.genre || null,
+    year: file.file_year?.toString() || null,
+    length: file.file_song_length || data.song_length || null,
+    albumArtUrl: toAssetUrl(data.album_art),
+    uploader: file.author?.name || file.user,
+    uploaderAvatarUrl: toAssetUrl(file.author?.avatar_path),
+    uploaderSongCount: file.author?.songs ?? 0,
+    updatedAt: parseDate(file.update_date) ?? parseDate(file.upload_date),
+    downloadUrl: `${BASE_URL}${file.download_url}`,
+    downloadCount: file.downloads,
+    instrumentDifficulties: toInstrumentDifficulties(file),
+    existingMatch: 0,
+  };
+
+  let existingMatch = 0;
+
+  for (const existingSong of existingSongs) {
+    const match = calculateMatch(downloadableSong, existingSong);
+    if (match > existingMatch) existingMatch = match;
+    if (match === 1) break;
+  }
+
+  downloadableSong.existingMatch = existingMatch;
+
+  return downloadableSong;
+};
 
 export const searchDownloadableSongs = async (
   text: string,
 ): Promise<DownloadableSong[]> => {
-  let rawSongs = [];
+  let rawSongs: RawSong[] = [];
 
   if (isDev() && text === "debug" && fs.existsSync(DEBUG_FILE_PATH)) {
     console.warn("Using debug file for search results");
@@ -195,5 +219,14 @@ export const searchDownloadableSongs = async (
     fs.writeFileSync(DEBUG_FILE_PATH, JSON.stringify(rawSongs, null, 2));
   }
 
-  return rawSongs.map(toDownloadableSong);
+  const sanitizedArtists = new Set(
+    rawSongs.map((song) =>
+      sanitizeString(song.file.file_artist || song.data.artist || ""),
+    ),
+  );
+  const existingSongs = await SongsRepository.getAllForSanitizedArtists(
+    Array.from(sanitizedArtists),
+  );
+
+  return rawSongs.map((rawSong) => toDownloadableSong(rawSong, existingSongs));
 };

@@ -42,6 +42,16 @@ export const getByChecksum = async (checksum: string): Promise<Song | null> => {
   return song ? parseSong(song) : null;
 };
 
+export const getAllForSanitizedArtists = async (
+  sanitizedArtists: string[],
+): Promise<Song[]> => {
+  const songs = await prismaClient.song.findMany({
+    where: { sanitizedArtist: { in: sanitizedArtists } },
+  });
+
+  return parseSongs(songs);
+};
+
 export const getByDirectory = async (
   directory: string,
 ): Promise<Song | null> => {

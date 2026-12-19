@@ -24,4 +24,5 @@ model Song {
   checksum String @unique
   instrumentsJson String
   albumImageOptimized Boolean?
+  sanitizedArtist String?
 }
