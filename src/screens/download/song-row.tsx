@@ -1,7 +1,15 @@
 import { DownloadableSong, Difficulty } from "@/types";
 import Image from "next/image";
 import { useState } from "react";
-import { CalendarDays, Clock, Download, Music } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Clock,
+  Download,
+  Music,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { downloadSong } from "./actions";
 
 const formatLength = (seconds: number) => {
@@ -15,11 +23,21 @@ const formatDate = (date: Date) =>
 
 const getMatchBadge = (match: number) => {
   if (match === 1) {
-    return { label: "Already in library", className: "badge-success" };
+    return {
+      label: "Already in library",
+      className: "badge-success",
+      Icon: Check,
+    };
   }
+
+  if (match === 0) {
+    return { label: "Not in library", className: "badge-error", Icon: X };
+  }
+
   return {
-    label: `${Math.round(match * 100)}% match`,
-    className: match === 0 ? "badge-error" : "badge-warning",
+    label: "Partial match in library",
+    className: "badge-warning",
+    Icon: TriangleAlert,
   };
 };
 
@@ -150,7 +168,8 @@ const DownloadSongRow = ({ song }: Props) => {
       </div>
 
       <div className="mt-2 flex flex-col items-start gap-2 lg:mt-0 lg:items-end">
-        <span className={`badge ${matchBadge.className}`}>
+        <span className={`badge gap-1 ${matchBadge.className}`}>
+          <matchBadge.Icon className="relative top-px size-3" aria-hidden />
           {matchBadge.label}
         </span>
         {song.existingMatch < 1 ? (
