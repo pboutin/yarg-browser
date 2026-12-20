@@ -19,10 +19,17 @@ const sanitizedEquals = (
   return sanitizedA !== "" && sanitizedA === sanitizeString(b);
 };
 
-const charterComparator: MatchComparator = (downloadableSong, existingSong) =>
-  sanitizeString(existingSong.charter ?? "").includes(
-    sanitizeString(downloadableSong.uploader),
+const charterComparator: MatchComparator = (downloadableSong, existingSong) => {
+  const existingCharter = sanitizeString(existingSong.charter ?? "");
+
+  if (existingCharter.includes(sanitizeString(downloadableSong.uploader))) {
+    return true;
+  }
+
+  return downloadableSong.creditedCharters.some(
+    (charter) => sanitizeString(charter) === existingCharter,
   );
+};
 
 const artistComparator: MatchComparator = (downloadableSong, existingSong) =>
   sanitizedEquals(downloadableSong.artist, existingSong.artist);
@@ -49,27 +56,25 @@ const instrumentsComparator: MatchComparator = (
   );
 };
 
-const matchComparators: MatchComparator[] = [
-  charterComparator,
-  artistComparator,
-  albumComparator,
-  yearComparator,
-  instrumentsComparator,
+const matchComparators: Array<[MatchComparator, string]> = [
+  [charterComparator, "charter"],
+  [artistComparator, "artist"],
+  [albumComparator, "album"],
+  [yearComparator, "year"],
+  [instrumentsComparator, "instruments"],
 ];
 
-export const calculateMatch = (
+export const findMismatchedComparisons = (
   downloadableSong: DownloadableSong,
   existingSong: Song,
-): number => {
+): string[] | null => {
   if (
     sanitizeString(downloadableSong.name) !== sanitizeString(existingSong.name)
   ) {
-    return 0;
+    return null;
   }
 
-  const positiveMatches = matchComparators.filter((comparator) =>
-    comparator(downloadableSong, existingSong),
-  );
-
-  return positiveMatches.length / matchComparators.length;
+  return matchComparators
+    .filter(([comparator]) => !comparator(downloadableSong, existingSong))
+    .map(([, name]) => name);
 };

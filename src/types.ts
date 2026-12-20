@@ -18,13 +18,14 @@ export interface DownloadableSong {
   albumArtUrl: string | null;
   uploader: string;
   uploaderSearch: string;
+  creditedCharters: string[];
   uploaderAvatarUrl: string | null;
   uploaderSongCount: number;
   updatedAt: Date | null;
   downloadUrl: string;
   downloadCount: number;
   instrumentDifficulties: Partial<Record<Instrument, Difficulty[]>>;
-  existingMatch: number;
+  mismatchedComparisons: string[] | null;
 }
 
 export enum Difficulty {

@@ -22,8 +22,8 @@ const formatLength = (seconds: number) => {
 const formatDate = (date: Date) =>
   date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
 
-const getMatchBadge = (match: number) => {
-  if (match === 1) {
+const getMatchBadge = (mismatchedComparisons: string[] | null) => {
+  if (mismatchedComparisons?.length === 0) {
     return {
       label: "Already in library",
       className: "badge-success",
@@ -31,7 +31,7 @@ const getMatchBadge = (match: number) => {
     };
   }
 
-  if (match === 0) {
+  if (mismatchedComparisons === null) {
     return { label: "Not in library", className: "badge-error", Icon: X };
   }
 
@@ -52,7 +52,7 @@ const DownloadSongRow = ({ song }: Props) => {
   );
   const albumArtUrl =
     song.albumArtUrl !== failedAlbumArtUrl ? song.albumArtUrl : null;
-  const matchBadge = getMatchBadge(song.existingMatch);
+  const matchBadge = getMatchBadge(song.mismatchedComparisons);
 
   return (
     <div className="flex flex-col gap-2 px-4 py-4 border-y border-layout-dark hover:bg-layout-dark lg:grid lg:grid-cols-4 lg:items-center">
@@ -177,11 +177,23 @@ const DownloadSongRow = ({ song }: Props) => {
       </div>
 
       <div className="mt-2 flex flex-col items-start gap-2 lg:mt-0 lg:items-end">
-        <span className={`badge gap-1 ${matchBadge.className}`}>
-          <matchBadge.Icon className="relative top-px size-3" aria-hidden />
-          {matchBadge.label}
-        </span>
-        {song.existingMatch < 1 ? (
+        {song.mismatchedComparisons && song.mismatchedComparisons.length > 0 ? (
+          <div
+            className="tooltip tooltip-left"
+            data-tip={`Mismatched comparisons: ${song.mismatchedComparisons.join(", ")}`}
+          >
+            <span className={`badge gap-1 ${matchBadge.className}`}>
+              <matchBadge.Icon className="relative top-px size-3" aria-hidden />
+              {matchBadge.label}
+            </span>
+          </div>
+        ) : (
+          <span className={`badge gap-1 ${matchBadge.className}`}>
+            <matchBadge.Icon className="relative top-px size-3" aria-hidden />
+            {matchBadge.label}
+          </span>
+        )}
+        {(song.mismatchedComparisons?.length ?? 1 > 0) ? (
           <button
             type="button"
             onClick={() => downloadSong(song.downloadUrl)}

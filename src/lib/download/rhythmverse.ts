@@ -3,7 +3,7 @@ import { isDev } from "@/utilities/is-dev";
 import { sanitizeString } from "@/utilities/sanitize-string";
 import * as SongsRepository from "@/repositories/songs";
 import fs from "node:fs";
-import { calculateMatch } from "@/lib/download/existing-match";
+import { findMismatchedComparisons } from "@/lib/download/existing-match";
 
 const BASE_URL = "https://rhythmverse.co";
 const SEARCH_URL = `${BASE_URL}/api/all/songfiles/search/live`;
@@ -42,6 +42,9 @@ interface RawSongFile {
   diff_vocals?: number | null;
   diff_keys?: number | null;
   diff_prokeys?: number | null;
+  credits?: {
+    instrument: Record<string, Array<{ name: string; shortname: string }>>;
+  };
 }
 
 interface RawSongData {
@@ -147,6 +150,25 @@ const toInstrumentDifficulties = (
   return result;
 };
 
+const toCreditedCharters = (file: RawSongFile): string[] => {
+  const names = new Set<string>();
+  const addName = (name: string | null | undefined) => {
+    if (name) names.add(name);
+  };
+
+  addName(file.author?.name);
+  addName(file.author?.shortname);
+
+  for (const credits of Object.values(file.credits?.instrument ?? {})) {
+    for (const credit of credits) {
+      addName(credit.name);
+      addName(credit.shortname);
+    }
+  }
+
+  return [...names];
+};
+
 const parseDate = (value: string | false | null | undefined): Date | null => {
   if (!value) return null;
 
@@ -181,18 +203,28 @@ const toDownloadableSong = (
     downloadUrl: file.download_page_url_full,
     downloadCount: file.downloads,
     instrumentDifficulties: toInstrumentDifficulties(file),
-    existingMatch: 0,
+    mismatchedComparisons: null,
+    creditedCharters: toCreditedCharters(file),
   };
 
-  let existingMatch = 0;
+  let bestMismatchedComparisons = null;
 
   for (const existingSong of existingSongs) {
-    const match = calculateMatch(downloadableSong, existingSong);
-    if (match > existingMatch) existingMatch = match;
-    if (match === 1) break;
+    const currentMismatchedComparisons = findMismatchedComparisons(
+      downloadableSong,
+      existingSong,
+    );
+    if (
+      currentMismatchedComparisons &&
+      (bestMismatchedComparisons === null ||
+        currentMismatchedComparisons.length < bestMismatchedComparisons.length)
+    ) {
+      bestMismatchedComparisons = currentMismatchedComparisons;
+    }
+    if (currentMismatchedComparisons?.length === 0) break;
   }
 
-  downloadableSong.existingMatch = existingMatch;
+  downloadableSong.mismatchedComparisons = bestMismatchedComparisons;
 
   return downloadableSong;
 };
