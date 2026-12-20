@@ -7,8 +7,9 @@ import { Song } from "@/types";
 import Instruments from "@/components/instruments";
 import { getSongAlbumImageUrl } from "@/utilities/songs";
 import DeleteSongButton from "@/components/delete-song-button";
-import { Sparkles } from "lucide-react";
+import { Download, Sparkles } from "lucide-react";
 import SongDirectoryButton from "@/components/song-directory-button";
+import DownloadSearchButton from "@/components/download-search-button";
 
 interface Props {
   song: Song;
@@ -40,23 +41,35 @@ const SongSidePanel = ({ song, onDeleted }: Props) => {
           ) : null}
 
           <div className="flex flex-col gap-1 px-4 pt-12 absolute bottom-0 left-0 right-0 bg-linear-to-b from-background/0 via-background/55 via-35% to-background">
-            <div className="text-white text-3xl font-bold">{song.name}</div>
-            <div className="text-primary text-xl font-semibold">
-              {song.artist}
-            </div>
-            <div className="text-secondary text-lg font-semibold">
-              {song.album}
-            </div>
+            <DownloadSearchButton search={song.name}>
+              <div className="text-white text-3xl font-bold">{song.name}</div>
+            </DownloadSearchButton>
+            <DownloadSearchButton search={song.artist}>
+              <div className="text-primary text-xl font-semibold">
+                {song.artist}
+              </div>
+            </DownloadSearchButton>
+            {!!song.album && (
+              <DownloadSearchButton search={song.album}>
+                <div className="text-secondary text-lg font-semibold">
+                  {song.album}
+                </div>
+              </DownloadSearchButton>
+            )}
           </div>
         </div>
 
         <div className="px-4 text-md text-white font-bold uppercase flex flex-col gap-2">
           <div className="flex justify-between">
             <div className="text-gray-400 font-semibold text-sm">CHARTER</div>
-            <div className="flex items-center gap-2">
-              <CharterIcon charterId={song.charterId} size={24} />{" "}
-              {song.charter}
-            </div>
+            {!!song.charter && (
+              <DownloadSearchButton search={song.charter} searchIcon="left">
+                <div className="flex items-center gap-2">
+                  <CharterIcon charterId={song.charterId} size={24} />{" "}
+                  {song.charter}
+                </div>
+              </DownloadSearchButton>
+            )}
           </div>
           <div className="flex justify-between">
             <div className="text-gray-400 font-semibold text-sm">GENRE</div>

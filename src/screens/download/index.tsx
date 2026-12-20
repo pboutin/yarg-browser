@@ -2,26 +2,33 @@
 
 import SearchInput from "@/components/search-input";
 import { DownloadableSong } from "@/types";
-import { ChangeEvent, FormEvent, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { searchDownloads } from "./actions";
 import DownloadSongRow from "./song-row";
 
 type Status = "idle" | "loading" | "done" | "error";
 
-const DownloadScreen = () => {
-  const [query, setQuery] = useState("");
+interface Props {
+  initialQuery?: string;
+}
+
+const DownloadScreen = ({ initialQuery = "" }: Props) => {
+  const [query, setQuery] = useState(initialQuery);
   const [songs, setSongs] = useState<DownloadableSong[]>([]);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<Status>(
+    initialQuery.trim() ? "loading" : "idle",
+  );
   const latestRequestRef = useRef(0);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const text = query.trim();
-    if (!text) return;
-
+  const fetchSongs = useCallback((text: string) => {
     const requestId = ++latestRequestRef.current;
-    setStatus("loading");
 
     searchDownloads(text)
       .then((results) => {
@@ -34,6 +41,21 @@ const DownloadScreen = () => {
         setSongs([]);
         setStatus("error");
       });
+  }, []);
+
+  useEffect(() => {
+    const text = initialQuery.trim();
+    if (text) fetchSongs(text);
+  }, [initialQuery, fetchSongs]);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const text = query.trim();
+    if (!text) return;
+
+    setStatus("loading");
+    fetchSongs(text);
   };
 
   const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {

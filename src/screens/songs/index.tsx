@@ -15,6 +15,8 @@ import Instruments from "@/components/instruments";
 import { Song } from "@/types";
 import { formatDistanceToNow } from "date-fns";
 import { getSongsListCache, setSongsListCache } from "./list-cache";
+import { Download } from "lucide-react";
+import DownloadSearchButton from "@/components/download-search-button";
 
 const SongsScreen = () => {
   const router = useRouter();
@@ -176,27 +178,32 @@ const SongsScreen = () => {
                       <CharterIcon charterId={song.charterId} size={32} />
 
                       <div className="flex-1 min-w-0 flex items-center">
-                        <span
-                          className={classNames(
-                            "text-xl truncate",
-                            song.id === selectedSong?.id
-                              ? "text-white font-bold"
-                              : "text-primary",
-                          )}
-                        >
-                          {song.name}
-                        </span>
-                        {song.album ? (
+                        <DownloadSearchButton search={song.name}>
                           <span
                             className={classNames(
-                              "text-base ml-2 hidden sm:block truncate",
+                              "text-xl truncate",
                               song.id === selectedSong?.id
                                 ? "text-white font-bold"
-                                : "text-secondary",
+                                : "text-primary",
                             )}
                           >
-                            {song.album}
+                            {song.name}
                           </span>
+                        </DownloadSearchButton>
+
+                        {song.album ? (
+                          <DownloadSearchButton search={song.album}>
+                            <span
+                              className={classNames(
+                                "text-base ml-2 hidden sm:block truncate",
+                                song.id === selectedSong?.id
+                                  ? "text-white font-bold"
+                                  : "text-secondary",
+                              )}
+                            >
+                              {song.album}
+                            </span>
+                          </DownloadSearchButton>
                         ) : null}
                       </div>
 
