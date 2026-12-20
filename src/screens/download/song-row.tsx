@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { downloadSong } from "./actions";
+import DownloadSearchButton from "@/components/download-search-button";
 
 const formatLength = (seconds: number) => {
   const minutes = Math.floor(seconds / 60);
@@ -73,12 +74,18 @@ const DownloadSongRow = ({ song }: Props) => {
         )}
 
         <div className="flex flex-col min-w-0">
-          <span className="text-xl text-primary truncate">{song.name}</span>
-          <span className="text-base text-white truncate">{song.artist}</span>
+          <DownloadSearchButton search={song.name}>
+            <span className="text-xl text-primary truncate">{song.name}</span>
+          </DownloadSearchButton>
+          <DownloadSearchButton search={song.artist}>
+            <span className="text-base text-white truncate">{song.artist}</span>
+          </DownloadSearchButton>
           {song.album ? (
-            <span className="text-sm text-secondary truncate">
-              {song.album}
-            </span>
+            <DownloadSearchButton search={song.album}>
+              <span className="text-sm text-secondary truncate">
+                {song.album}
+              </span>
+            </DownloadSearchButton>
           ) : null}
           {song.length ? (
             <span className="flex items-center gap-1 text-sm font-semibold text-white">
@@ -149,9 +156,11 @@ const DownloadSongRow = ({ song }: Props) => {
             )}
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-white truncate">
-              {song.uploader}
-            </span>
+            <DownloadSearchButton search={song.uploaderSearch}>
+              <span className="font-semibold text-white truncate">
+                {song.uploader}
+              </span>
+            </DownloadSearchButton>
             {song.uploaderSongCount > 0 ? (
               <span className="badge badge-info badge-sm">
                 {song.uploaderSongCount} songs

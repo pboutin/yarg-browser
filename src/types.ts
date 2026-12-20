@@ -17,6 +17,7 @@ export interface DownloadableSong {
   length: number | null;
   albumArtUrl: string | null;
   uploader: string;
+  uploaderSearch: string;
   uploaderAvatarUrl: string | null;
   uploaderSongCount: number;
   updatedAt: Date | null;

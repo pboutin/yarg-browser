@@ -8,7 +8,10 @@ interface Props {
 
 const Download = async ({ searchParams }: Props) => {
   const { q } = await searchParams;
-  return <DownloadScreen initialQuery={typeof q === "string" ? q : ""} />;
+  const initialQuery = typeof q === "string" ? q : "";
+  // Keyed so that navigating to a new `q` (e.g. from DownloadSearchButton while
+  // already on this page) remounts the screen, resetting its input and re-running the search.
+  return <DownloadScreen key={initialQuery} initialQuery={initialQuery} />;
 };
 
 export default Download;

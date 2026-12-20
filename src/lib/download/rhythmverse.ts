@@ -27,6 +27,7 @@ interface RawSongFile {
   downloads: number;
   author: {
     name: string;
+    shortname?: string | null;
     songs: number;
     avatar_path?: string | null;
   } | null;
@@ -63,7 +64,8 @@ interface RawSearchResponse {
       total_filtered: number;
       returned: number;
     };
-    songs: RawSong[];
+    // The API returns `false` instead of an empty array when nothing matches.
+    songs: RawSong[] | false;
   };
 }
 
@@ -113,7 +115,9 @@ const fetchPage = async (text: string, page: number) => {
     throw new Error("RhythmVerse search returned an unsuccessful status");
   }
 
-  return json.data;
+  console.log(json.data);
+
+  return { ...json.data, songs: json.data.songs || [] };
 };
 
 // A difficulty is available when its count is at least 1; "all" is ignored.
@@ -159,6 +163,7 @@ const toDownloadableSong = (
   { data, file }: RawSong,
   existingSongs: Song[],
 ): DownloadableSong => {
+  const uploader = file.author?.name || file.user || "";
   const downloadableSong: DownloadableSong = {
     id: file.file_id,
     name: file.file_title || data.title || file.file_id,
@@ -168,7 +173,8 @@ const toDownloadableSong = (
     year: file.file_year?.toString() || null,
     length: file.file_song_length || data.song_length || null,
     albumArtUrl: toAssetUrl(data.album_art),
-    uploader: file.author?.name || file.user,
+    uploader,
+    uploaderSearch: file.author?.shortname || uploader,
     uploaderAvatarUrl: toAssetUrl(file.author?.avatar_path),
     uploaderSongCount: file.author?.songs ?? 0,
     updatedAt: parseDate(file.update_date) ?? parseDate(file.upload_date),
