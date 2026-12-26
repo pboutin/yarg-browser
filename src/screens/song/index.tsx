@@ -1,6 +1,6 @@
 "use client";
 
-import SongSidePanel from "@/components/song-side-panel";
+import SongInfos from "@/components/song-infos";
 import { CompleteScore, Difficulty, Instrument, Song } from "@/types";
 import { useMemo, useState } from "react";
 import ScoresHistory from "@/screens/song/scores-history";
@@ -8,6 +8,7 @@ import ScoresCharts from "@/screens/song/scores-charts";
 import Instruments from "@/components/instruments";
 import { useRouter } from "next/navigation";
 import Difficulties from "@/components/difficulties";
+import ScreenLayout from "@/components/screen-layout";
 
 interface Props {
   song: Song;
@@ -46,7 +47,28 @@ const SongScreen = ({
   };
 
   return (
-    <div className="flex h-full">
+    <ScreenLayout
+      sidePanel={
+        <div className="flex flex-col gap-4">
+          <div className="text-gray-400 font-semibold text-sm mt-2 -mb-2">
+            PLAYED ON
+          </div>
+          <Instruments
+            instruments={playedInstruments}
+            active={activeInstrument}
+            onClick={handleInstrumentClick}
+          />
+
+          <Difficulties
+            difficulties={playedDifficulties}
+            active={activeDifficulty}
+            onClick={handleDifficultyClick}
+          />
+
+          <SongInfos song={song} />
+        </div>
+      }
+    >
       <ScoresHistory
         scores={scores}
         bestScore={bestScore}
@@ -58,25 +80,7 @@ const SongScreen = ({
         hoveredScoreId={hoveredScoreId}
         onScoreHover={setHoveredScoreId}
       />
-      <div className="flex flex-col gap-4">
-        <div className="text-gray-400 font-semibold text-sm mt-2 -mb-2">
-          PLAYED ON
-        </div>
-        <Instruments
-          instruments={playedInstruments}
-          active={activeInstrument}
-          onClick={handleInstrumentClick}
-        />
-
-        <Difficulties
-          difficulties={playedDifficulties}
-          active={activeDifficulty}
-          onClick={handleDifficultyClick}
-        />
-
-        <SongSidePanel song={song} scores={scores} />
-      </div>
-    </div>
+    </ScreenLayout>
   );
 };
 

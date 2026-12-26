@@ -5,7 +5,7 @@ import SongCount from "@/components/song-count";
 import SearchInput from "@/components/search-input";
 import useDebouncedValue from "@/hooks/use-debounced-value";
 import ArtistHeader from "@/screens/songs/artist-header";
-import SongSidePanel from "@/components/song-side-panel";
+import SongInfos from "@/components/song-infos";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import classNames from "classnames";
@@ -17,6 +17,7 @@ import { formatDistanceToNow } from "date-fns";
 import { getSongsListCache, setSongsListCache } from "./list-cache";
 import { Download } from "lucide-react";
 import DownloadSearchButton from "@/components/download-search-button";
+import ScreenLayout from "@/components/screen-layout";
 
 const SongsScreen = () => {
   const router = useRouter();
@@ -119,130 +120,131 @@ const SongsScreen = () => {
 
   return (
     <>
-      <div className="flex h-full">
-        <div className="flex flex-1 flex-col min-h-0 min-w-0">
-          <div className="py-4 px-4 w-full gap-6 bg-black border-b-8 border-layout-light items-center">
-            <div className="flex gap-4 sm:gap-8 items-center">
-              <div className="flex gap-4 sm:gap-8 flex-1 min-w-0 items-center">
-                <div className="text-white uppercase font-extrabold text-2xl sm:text-4xl shrink-0">
-                  library
-                </div>
-
-                <SearchInput
-                  value={query}
-                  placeholder="Search songs or artists…"
-                  onChange={handleSearchChange}
-                />
+      <ScreenLayout
+        className="flex-col"
+        sidePanel={
+          selectedSong ? (
+            <SongInfos song={selectedSong} onDeleted={handleDeleted} />
+          ) : null
+        }
+      >
+        <div className="py-4 px-4 w-full gap-6 bg-black border-b-8 border-layout-light items-center">
+          <div className="flex gap-4 sm:gap-8 items-center">
+            <div className="flex gap-4 sm:gap-8 flex-1 min-w-0 items-center">
+              <div className="text-white uppercase font-extrabold text-2xl sm:text-4xl shrink-0">
+                library
               </div>
 
-              <div className="shrink-0">
-                {total ? <SongCount count={total} /> : null}
-              </div>
+              <SearchInput
+                value={query}
+                placeholder="Search songs or artists…"
+                onChange={handleSearchChange}
+              />
             </div>
-          </div>
 
-          <div id="songs-scroll" className="flex-1 min-h-0 overflow-y-auto">
-            <InfiniteScroll
-              dataLength={songs.length}
-              next={handleLoadMore}
-              hasMore={hasMore}
-              loader={<h4>Loading...</h4>}
-              scrollableTarget="songs-scroll"
-              initialScrollY={cached?.scrollTop ?? 0}
-              onScroll={handleScroll}
-            >
-              {songs.map((song, index) => {
-                const shouldRenderArtistHeader =
-                  index === 0 || songs[index - 1].artist !== song.artist;
-
-                return (
-                  <div key={song.id}>
-                    {shouldRenderArtistHeader ? (
-                      <ArtistHeader
-                        deletedArtists={deletedArtists}
-                        artist={song.artist}
-                        searchQuery={searchQuery}
-                      />
-                    ) : null}
-
-                    <div
-                      className={classNames(
-                        "flex items-center gap-4 px-4 h-14 rounded cursor-pointer border-y border-layout-dark hover:bg-layout-dark",
-                        {
-                          "bg-layout-light": song.id === selectedSong?.id,
-                        },
-                      )}
-                      onClick={() => setSelectedSong(song)}
-                      onDoubleClick={() => handleNavigatingToSong(song)}
-                    >
-                      <CharterIcon charterId={song.charterId} size={32} />
-
-                      <div className="flex-1 min-w-0 flex items-center">
-                        <DownloadSearchButton search={song.name}>
-                          <span
-                            className={classNames(
-                              "text-xl truncate",
-                              song.id === selectedSong?.id
-                                ? "text-white font-bold"
-                                : "text-primary",
-                            )}
-                          >
-                            {song.name}
-                          </span>
-                        </DownloadSearchButton>
-
-                        {song.album ? (
-                          <DownloadSearchButton search={song.album}>
-                            <span
-                              className={classNames(
-                                "text-base ml-2 hidden sm:block truncate",
-                                song.id === selectedSong?.id
-                                  ? "text-white font-bold"
-                                  : "text-secondary",
-                              )}
-                            >
-                              {song.album}
-                            </span>
-                          </DownloadSearchButton>
-                        ) : null}
-                      </div>
-
-                      {song.latestPlayedAt ? (
-                        <div
-                          className={classNames(
-                            "ml-auto shrink-0 whitespace-nowrap text-sm italic font-semibold hidden xl:block",
-                            song.id === selectedSong?.id
-                              ? "text-white font-bold"
-                              : "text-secondary",
-                          )}
-                        >
-                          Last played{" "}
-                          {formatDistanceToNow(song.latestPlayedAt, {
-                            addSuffix: true,
-                          })}
-                        </div>
-                      ) : null}
-
-                      <div className="max-w-2/5 min-w-0 overflow-x-auto">
-                        <Instruments
-                          instruments={song.instruments}
-                          instrumentPersonalBests={song.personalBests}
-                          size={42}
-                          className="w-max justify-end"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </InfiniteScroll>
+            <div className="shrink-0">
+              {total ? <SongCount count={total} /> : null}
+            </div>
           </div>
         </div>
 
-        {selectedSong ? (
-          <SongSidePanel song={selectedSong} onDeleted={handleDeleted} />
-        ) : null}
-      </div>
+        <div id="songs-scroll" className="flex-1 min-h-0 overflow-y-auto">
+          <InfiniteScroll
+            dataLength={songs.length}
+            next={handleLoadMore}
+            hasMore={hasMore}
+            loader={<h4>Loading...</h4>}
+            scrollableTarget="songs-scroll"
+            initialScrollY={cached?.scrollTop ?? 0}
+            onScroll={handleScroll}
+          >
+            {songs.map((song, index) => {
+              const shouldRenderArtistHeader =
+                index === 0 || songs[index - 1].artist !== song.artist;
+
+              return (
+                <div key={song.id}>
+                  {shouldRenderArtistHeader ? (
+                    <ArtistHeader
+                      deletedArtists={deletedArtists}
+                      artist={song.artist}
+                      searchQuery={searchQuery}
+                    />
+                  ) : null}
+
+                  <div
+                    className={classNames(
+                      "flex items-center gap-4 px-4 h-14 rounded cursor-pointer border-y border-layout-dark hover:bg-layout-dark",
+                      {
+                        "bg-layout-light": song.id === selectedSong?.id,
+                      },
+                    )}
+                    onClick={() => setSelectedSong(song)}
+                    onDoubleClick={() => handleNavigatingToSong(song)}
+                  >
+                    <CharterIcon charterId={song.charterId} size={32} />
+
+                    <div className="flex-1 min-w-0 flex items-center">
+                      <DownloadSearchButton search={song.name}>
+                        <span
+                          className={classNames(
+                            "text-xl truncate",
+                            song.id === selectedSong?.id
+                              ? "text-white font-bold"
+                              : "text-primary",
+                          )}
+                        >
+                          {song.name}
+                        </span>
+                      </DownloadSearchButton>
+
+                      {song.album ? (
+                        <DownloadSearchButton search={song.album}>
+                          <span
+                            className={classNames(
+                              "text-base ml-2 hidden sm:block truncate",
+                              song.id === selectedSong?.id
+                                ? "text-white font-bold"
+                                : "text-secondary",
+                            )}
+                          >
+                            {song.album}
+                          </span>
+                        </DownloadSearchButton>
+                      ) : null}
+                    </div>
+
+                    {song.latestPlayedAt ? (
+                      <div
+                        className={classNames(
+                          "ml-auto shrink-0 whitespace-nowrap text-sm italic font-semibold hidden xl:block",
+                          song.id === selectedSong?.id
+                            ? "text-white font-bold"
+                            : "text-secondary",
+                        )}
+                      >
+                        Last played{" "}
+                        {formatDistanceToNow(song.latestPlayedAt, {
+                          addSuffix: true,
+                        })}
+                      </div>
+                    ) : null}
+
+                    <div className="max-w-2/5 min-w-0 overflow-x-auto">
+                      <Instruments
+                        instruments={song.instruments}
+                        instrumentPersonalBests={song.personalBests}
+                        size={42}
+                        className="w-max justify-end"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </InfiniteScroll>
+        </div>
+      </ScreenLayout>
     </>
   );
 };
