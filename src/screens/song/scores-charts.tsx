@@ -77,7 +77,6 @@ interface ChartSpec {
   label: string;
   dataPoints: { x: number; y: number }[];
   formatValue: (value: number) => string;
-  showXAxis: boolean;
   onHover: (index: number | null) => void;
 }
 
@@ -85,7 +84,6 @@ const buildChartConfig = ({
   label,
   dataPoints,
   formatValue,
-  showXAxis,
   onHover,
 }: ChartSpec): ChartConfiguration<"line"> => ({
   type: "line",
@@ -120,7 +118,7 @@ const buildChartConfig = ({
         ...COMMON_OPTIONS.scales.x,
         ticks: {
           ...COMMON_OPTIONS.scales.x.ticks,
-          display: showXAxis,
+          display: true,
         },
         time: {
           displayFormats: {
@@ -194,14 +192,12 @@ const ScoresCharts = ({ scores, hoveredScoreId, onScoreHover }: Props) => {
         label: "Score",
         dataPoints: toDataPoints("score"),
         formatValue: formatScore,
-        showXAxis: false,
         onHover,
       }),
       buildChartConfig({
         label: "Percent",
         dataPoints: toDataPoints("percent"),
         formatValue: formatPercent,
-        showXAxis: true,
         onHover,
       }),
     ].map(
