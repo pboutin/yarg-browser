@@ -13,7 +13,7 @@ interface Props {
   }>;
   size?: number;
   className?: string;
-  active?: Instrument;
+  active?: Instrument | Instrument[];
   onClick?: (instrument: Instrument) => void;
 }
 
@@ -52,7 +52,9 @@ const Instruments = ({
           <Image
             onClick={() => onClick?.(instrument)}
             className={classNames("rounded-full z-5", {
-              "border-4 border-primary": active === instrument,
+              "border-4 border-primary": Array.isArray(active)
+                ? active.includes(instrument)
+                : active === instrument,
               "cursor-pointer": !!onClick,
             })}
             src={`/instruments/${instrument}.png`}
